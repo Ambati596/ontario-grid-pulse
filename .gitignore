@@ -223,3 +223,7 @@ __marimo__/
 data/
 notes/
 .env
+
+
+# Scratch files
+scratch*.py
