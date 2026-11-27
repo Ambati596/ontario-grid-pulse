@@ -227,3 +227,38 @@ notes/
 
 # Scratch files
 scratch*.py
+
+# ============================================================
+# TOOL-GENERATED FOLDERS - DO NOT UPLOAD
+# ------------------------------------------------------------
+# DuckDB, dbt and Dagster create their own working folders
+# when they run (like a kitchen making dirty dishes while
+# cooking). These folders are "junk" for GitHub: they are
+# big, change on every run, and anyone can rebuild them by
+# running the project.
+#
+# This list tells Git: "when these folders appear, ignore
+# them." Same idea as .venv/ above, which is also rebuilt
+# instead of uploaded.
+#
+# We add them BEFORE the tools create them, so nothing is
+# uploaded by mistake with "git add .".
+# ============================================================
+
+# DuckDB: the local database file (rebuilt by running the pipeline)
+warehouse/
+
+# Dagster: local run history, logs and schedules (personal to this computer)
+.dagster_home/
+
+# CI: temporary test data created by GitHub Actions runs
+data_ci/
+
+# dbt: compiled SQL and run results (recreated on every dbt run)
+dbt_project/target/
+
+# dbt: log files from every dbt command
+dbt_project/logs/
+
+# dbt: downloaded add-on packages (rebuilt with "dbt deps", like .venv)
+dbt_project/dbt_packages/
