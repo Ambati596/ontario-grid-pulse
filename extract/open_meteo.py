@@ -1,13 +1,14 @@
 """Download hourly weather for Ontario cities from Open-Meteo and save raw JSON files."""
+import argparse
 import json
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import requests
+from extract.http import get_with_retries
 
 API_URL = "https://archive-api.open-meteo.com/v1/archive"
 RAW_DIR = Path("data/raw/open_meteo")
+HOURLY = "temperature_2m,relative_humidity_2m,wind_speed_10m"
 
 CITIES = {
     "toronto": (43.65, -79.38),
@@ -18,31 +19,23 @@ CITIES = {
 }
 
 
-def fetch_weather(latitude, longitude, start_date, end_date, retries=3):
-    """Call the API and return (parameters used, response data). Retry on failure."""
+def fetch_weather(latitude, longitude, start_date, end_date):
+    """Call the API once and return (parameters used, response data)."""
     params = {
         "latitude": latitude,
         "longitude": longitude,
         "start_date": start_date,
         "end_date": end_date,
-        "hourly": "temperature_2m,relative_humidity_2m,wind_speed_10m",
+        "hourly": HOURLY,
         "timezone": "UTC",
     }
-    for attempt in range(1, retries + 1):
-        try:
-            response = requests.get(API_URL, params=params, timeout=30)
-            response.raise_for_status()
-            return params, response.json()
-        except requests.RequestException as error:
-            print(f"Attempt {attempt} of {retries} failed: {error}")
-            if attempt == retries:
-                raise
-            time.sleep(2 ** attempt)
+    response = get_with_retries(API_URL, params=params)
+    return params, response.json()
 
 
-def save_raw(city, params, payload):
+def save_raw(city, params, payload, raw_dir=RAW_DIR):
     """Save the response untouched, plus a little metadata, and return the file path."""
-    folder = RAW_DIR / city
+    folder = Path(raw_dir) / city
     folder.mkdir(parents=True, exist_ok=True)
     file_path = folder / f"{params['start_date']}_{params['end_date']}.json"
     record = {
@@ -54,13 +47,23 @@ def save_raw(city, params, payload):
     return file_path
 
 
-def main():
-    start_date = "2026-09-01"
-    end_date = "2026-09-30"
-    for city, (latitude, longitude) in CITIES.items():
+def extract_weather(start_date, end_date, raw_dir=RAW_DIR, cities=CITIES):
+    """Download every city for a date range. Rerunning a range overwrites the same files."""
+    paths = []
+    for city, (latitude, longitude) in cities.items():
         params, payload = fetch_weather(latitude, longitude, start_date, end_date)
-        path = save_raw(city, params, payload)
+        path = save_raw(city, params, payload, raw_dir)
         print(f"{city}: saved {path}")
+        paths.append(path)
+    return paths
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Download Open-Meteo weather")
+    parser.add_argument("--start", required=True, help="first day, YYYY-MM-DD")
+    parser.add_argument("--end", required=True, help="last day, YYYY-MM-DD")
+    args = parser.parse_args()
+    extract_weather(args.start, args.end)
 
 
 if __name__ == "__main__":
