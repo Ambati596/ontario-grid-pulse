@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: stg_ieso_demand
+    description: One row per demand hour, newest downloaded value wins. Times converted to UTC.
+    columns:
+      - name: hour_start_utc
+        description: Start of the hour in UTC (a plain timestamp that always means UTC)
+        data_tests:
+          - unique
+          - not_null
+      - name: hour_ending
+        description: IESO hour number 1 to 24, hour ending, fixed EST
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: 
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+                quote: false
+      - name: ontario_demand_mw
+        description: Ontario demand in megawatts
+        data_tests:
+          - not_null
+      - name: market_demand_mw
+        description: Market demand in megawatts (Ontario demand plus exports)
+        data_tests:
+          - not_null
+
+  - name: stg_open_meteo
+    description: One row per city per hour of weather, times in UTC.
+    columns:
+      - name: city
+        data_tests:
+          - not_null
+      - name: hour_start_utc
+        data_tests:
+          - not_null
