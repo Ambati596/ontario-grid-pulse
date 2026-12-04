@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: fct_hourly_demand
+    description: One row per UTC hour of Ontario and market demand. A contract fixes its columns and types.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: hour_start_utc
+        data_type: timestamp
+        description: Start of the hour in UTC
+        data_tests:
+          - unique
+          - not_null
+      - name: demand_date_est
+        data_type: date
+        description: IESO report date (fixed EST)
+      - name: hour_ending
+        data_type: integer
+        description: IESO hour number 1 to 24, hour ending
+      - name: ontario_demand_mw
+        data_type: integer
+        description: Ontario demand in megawatts
+      - name: market_demand_mw
+        data_type: integer
+        description: Market demand in megawatts
+      - name: market_minus_ontario_mw
+        data_type: integer
+        description: Market demand minus Ontario demand
+      - name: last_extract_date
+        data_type: date
+        description: Date of the snapshot that supplied this value
+
+  - name: mart_demand_vs_temperature_hourly
+    description: Hourly demand next to the Ontario-wide temperature. Only hours present in both sources.
+    columns:
+      - name: hour_start_utc
+        data_tests:
+          - unique
+          - not_null
+      - name: cities_reporting
+        description: Number of cities behind the weighted weather values for this hour
+
+  - name: mart_demand_vs_temperature_daily
+    description: Daily summary by UTC date. Use rows with hours = 24 for full days.
+    columns:
+      - name: date_utc
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_hour
+    columns:
+      - name: hour_start_utc
+        data_tests:
+          - unique
+          - not_null
