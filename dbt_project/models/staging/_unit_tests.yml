@@ -1,0 +1,25 @@
+unit_tests:
+  - name: test_hour_ending_converts_to_utc
+    model: stg_ieso_demand
+    given:
+      - input: source('raw', 'ieso_demand')
+        rows:
+          - {demand_date: '2026-01-01', hour_ending: 1, market_demand_mw: 100, ontario_demand_mw: 90, extract_date: '2026-01-02'}
+          - {demand_date: '2026-01-01', hour_ending: 19, market_demand_mw: 100, ontario_demand_mw: 90, extract_date: '2026-01-02'}
+          - {demand_date: '2026-01-01', hour_ending: 24, market_demand_mw: 100, ontario_demand_mw: 90, extract_date: '2026-01-02'}
+    expect:
+      rows:
+        - {hour_ending: 1, hour_start_utc: '2026-01-01 05:00:00'}
+        - {hour_ending: 19, hour_start_utc: '2026-01-01 23:00:00'}
+        - {hour_ending: 24, hour_start_utc: '2026-01-02 04:00:00'}
+
+  - name: test_newest_snapshot_wins
+    model: stg_ieso_demand
+    given:
+      - input: source('raw', 'ieso_demand')
+        rows:
+          - {demand_date: '2026-01-01', hour_ending: 1, market_demand_mw: 100, ontario_demand_mw: 90, extract_date: '2026-01-02'}
+          - {demand_date: '2026-01-01', hour_ending: 1, market_demand_mw: 110, ontario_demand_mw: 95, extract_date: '2026-01-03'}
+    expect:
+      rows:
+        - {hour_ending: 1, ontario_demand_mw: 95}
