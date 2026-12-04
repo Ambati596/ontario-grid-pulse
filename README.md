@@ -32,3 +32,27 @@ IESO revises recent values, and the weather archive lags real time by about a we
 - Replace the placeholder weights with population or regional load shares.
 - Run a sensitivity check: change the weights or add a city, and see how much the temperature-to-demand relationship moves.
 - Report a measure of fit (such as a correlation) next to the charts.
+
+## Data quality checks
+
+The pipeline checks its data at several stages. dbt runs all of these tests with `dbt test`.
+
+**Built-in checks (declared in YAML)**
+- Every demand hour and every weather city-and-hour appears once (`unique`) and is never empty (`not_null`).
+- IESO hour numbers must be 1 to 24 (`accepted_values`), so a change of numbering would fail immediately.
+- Every city in the weather data must have a weight in the `city_weights` seed (`relationships`).
+- `fct_hourly_demand` has an enforced contract: if its columns or types change, the build fails.
+
+**Custom checks (SQL files in `dbt_project/tests/`)**
+
+| Check | What it catches | Threshold |
+|---|---|---|
+| Complete days have 24 hours | Days with missing hours (the newest day is excluded because it may be partial) | exactly 24 rows per day |
+| No missing hours | Gaps between the first and last demand hour | 0 missing hours |
+| Demand in a plausible range | Wrong units or parsing mistakes | Ontario demand 5,000 to 35,000 MW; market demand 5,000 to 45,000 MW |
+| One weather row per city and hour | Duplicates after combining overlapping downloads | at most 1 row |
+| Ontario temperature in a plausible range | Corrupt weather values | -50 to 50 °C |
+
+**About the thresholds.** The ranges are deliberately wide. They exist to catch obviously wrong data, such as a value in the wrong unit, not to describe normal behaviour. In the 2026 data loaded so far (1 January to 28 November), Ontario demand ranged from 11,884 to 25,646 MW, market demand from 14,035 to 27,678 MW, and the Ontario-wide temperature from -25.2 to 35.5 °C. The bounds are my own assumptions, not official IESO limits, and can be tightened with more history.
+
+**Pipeline health.** `mart_pipeline_health` records the last download date, last load time, row counts and snapshot counts for each source, so freshness can be monitored.
