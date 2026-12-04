@@ -32,6 +32,10 @@ models:
       - name: city
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('city_weights')
+                field: city
       - name: hour_start_utc
         data_tests:
           - not_null

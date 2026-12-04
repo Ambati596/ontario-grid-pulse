@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: city_weights
+    description: Illustrative weights used to combine city weather into one Ontario-wide series
+    columns:
+      - name: city
+        data_tests:
+          - unique
+          - not_null
+      - name: weight
+        data_tests:
+          - not_null
