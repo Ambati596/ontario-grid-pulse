@@ -56,3 +56,30 @@ The pipeline checks its data at several stages. dbt runs all of these tests with
 **About the thresholds.** The ranges are deliberately wide. They exist to catch obviously wrong data, such as a value in the wrong unit, not to describe normal behaviour. In the 2026 data loaded so far (1 January to 28 November), Ontario demand ranged from 11,884 to 25,646 MW, market demand from 14,035 to 27,678 MW, and the Ontario-wide temperature from -25.2 to 35.5 °C. The bounds are my own assumptions, not official IESO limits, and can be tightened with more history.
 
 **Pipeline health.** `mart_pipeline_health` records the last download date, last load time, row counts and snapshot counts for each source, so freshness can be monitored.
+
+## Orchestration (Dagster)
+
+The pipeline runs as five Dagster assets in two jobs:
+
+| Job | Assets | Schedule (UTC) |
+|---|---|---|
+| `ingest_weather_job` | `weather_raw_files` → `open_meteo` (one day per partition) | 11:00 daily, loads the day 7 days earlier |
+| `refresh_job` | `ieso_raw_snapshot` → `ieso_demand` → dbt models (`dbt build`) | 11:30 daily |
+
+- **Daily partitions** for weather make backfills a single click, and re-running a day replaces that day's data, so row counts do not grow (idempotent).
+- **Weather lag:** the Open-Meteo archive trails real time by about a week, so the schedule requests the day seven days back.
+- **One step at a time:** DuckDB allows one writer, so jobs use Dagster's in-process executor.
+- **Asset check** `ieso_complete_days_have_24_hours` flags incomplete days.
+- **Failure alert:** a run-failure sensor reports failed runs (optional Slack webhook through the `SLACK_WEBHOOK_URL` environment variable, never committed).
+- **Honest limitation:** schedules only fire while `dagster dev` is running. A hosted deployment (Docker on a server) is the next step.
+
+### Run it locally
+
+    $env:DAGSTER_HOME = (Resolve-Path .dagster_home).Path
+    dagster dev
+
+Open http://localhost:3000 and use **Lineage** to see the asset graph.
+
+- **Relative paths broke under orchestration.** dbt worked from the terminal but failed in Dagster because
+  the DuckDB path was relative and Dagster runs dbt from inside `dbt_project/`. Fixed by reading the
+  project root from an environment variable (`GRID_PULSE_ROOT`) in `profiles.yml`.
