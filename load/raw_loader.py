@@ -159,6 +159,12 @@ def load_weather_day(con, day, raw_root=RAW_ROOT):
         total += load_weather_file(con, json_path)
     return total
 
+def load_ieso_all(con, raw_root=RAW_ROOT):
+    """Load every IESO snapshot under the raw root."""
+    total = 0
+    for snapshot in sorted((Path(raw_root) / "ieso" / "demand").glob("extract_date=*")):
+        total += load_ieso_snapshot(con, snapshot)
+    return total
 
 def load_all(con, raw_root=RAW_ROOT):
     """Load every snapshot and weather file under the raw root."""
