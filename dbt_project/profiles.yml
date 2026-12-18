@@ -3,26 +3,26 @@ ontario_grid_pulse:
   outputs:
     dev:
       type: duckdb
-      path: warehouse/grid_pulse.duckdb
+      path: "{{ env_var('GRID_PULSE_ROOT', '.') }}/warehouse/grid_pulse.duckdb"
       schema: main
       threads: 4
     qa:
       type: duckdb
-      path: warehouse/qa.duckdb
+      path: "{{ env_var('GRID_PULSE_ROOT', '.') }}/warehouse/qa.duckdb"
       schema: main
       threads: 4
     pre:
       type: duckdb
-      path: warehouse/pre.duckdb
+      path: "{{ env_var('GRID_PULSE_ROOT', '.') }}/warehouse/pre.duckdb"
       schema: main
       threads: 4
     prod:
       type: duckdb
-      path: warehouse/prod.duckdb
+      path: "{{ env_var('GRID_PULSE_ROOT', '.') }}/warehouse/prod.duckdb"
       schema: main
       threads: 4
     ci:
       type: duckdb
-      path: warehouse/ci.duckdb
+      path: "{{ env_var('GRID_PULSE_ROOT', '.') }}/warehouse/ci.duckdb"
       schema: main
       threads: 4
