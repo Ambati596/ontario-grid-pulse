@@ -1,6 +1,6 @@
 """Dagster definitions: assets, jobs, schedules, an asset check and a failure alert."""
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import duckdb
@@ -132,7 +132,7 @@ refresh_job = define_asset_job(
 
 @schedule(job=ingest_weather_job, cron_schedule="0 11 * * *", execution_timezone="UTC")
 def weather_schedule(context: ScheduleEvaluationContext):
-    run_time = context.scheduled_execution_time or datetime.now(timezone.utc)
+    run_time = context.scheduled_execution_time or datetime.now(UTC)
     day = (run_time.date() - timedelta(days=LAG_DAYS)).isoformat()
     return RunRequest(run_key=day, partition_key=day)
 

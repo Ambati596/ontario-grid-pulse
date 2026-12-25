@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Python tests
+        run: python -m pytest -q
+
+      - name: Create the warehouse folder
+        run: mkdir -p warehouse
+
+      - name: Build synthetic raw files
+        run: python -m tests.make_fixtures data_ci/raw
+
+      - name: Load raw tables into DuckDB
+        run: python -m load.raw_loader --raw-root data_ci/raw --db warehouse/ci.duckdb
+
+      - name: dbt build (models, tests, unit tests)
+        run: dbt build --project-dir dbt_project --profiles-dir dbt_project --target ci

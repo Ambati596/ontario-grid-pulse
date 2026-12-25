@@ -1,7 +1,7 @@
 """Download the IESO hourly demand file and save it untouched as a dated snapshot."""
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from extract.contracts import SchemaDriftError, check_ieso_demand
@@ -14,7 +14,7 @@ REJECTED_DIR = Path("data/rejected/ieso/demand")
 
 def extract_ieso_demand(extract_date=None, raw_dir=RAW_DIR, url=URL, rejected_dir=REJECTED_DIR):
     """Download the file, check it against the contract, and save it as a snapshot."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     extract_date = extract_date or now.date().isoformat()
 
     response = get_with_retries(url)

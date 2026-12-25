@@ -1,7 +1,7 @@
 """Download hourly weather for Ontario cities from Open-Meteo and save raw JSON files."""
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from extract.http import get_with_retries
@@ -39,7 +39,7 @@ def save_raw(city, params, payload, raw_dir=RAW_DIR):
     folder.mkdir(parents=True, exist_ok=True)
     file_path = folder / f"{params['start_date']}_{params['end_date']}.json"
     record = {
-        "_extracted_at": datetime.now(timezone.utc).isoformat(),
+        "_extracted_at": datetime.now(UTC).isoformat(),
         "_request": params,
         "response": payload,
     }
