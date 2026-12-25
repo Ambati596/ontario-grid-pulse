@@ -3,7 +3,7 @@ import json
 import math
 import random
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 CITIES = ["toronto", "ottawa", "london", "windsor", "thunder_bay"]
@@ -49,7 +49,7 @@ def make_weather(root):
             humidity.append(rng.randint(60, 90))
             wind.append(round(rng.uniform(5, 25), 1))
         record = {
-            "_extracted_at": datetime.now(timezone.utc).isoformat(),
+            "_extracted_at": datetime.now(UTC).isoformat(),
             "_request": {"start_date": start_date, "end_date": end_date},
             "response": {
                 "hourly": {

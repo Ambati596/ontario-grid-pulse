@@ -1,5 +1,6 @@
 """Expected shape of each source file. Change these only when a source contract changes."""
 from datetime import date
+
 IESO_DEMAND_HEADER_LINES = 3
 IESO_DEMAND_COLUMNS = ["Date", "Hour", "Market Demand", "Ontario Demand"]
 

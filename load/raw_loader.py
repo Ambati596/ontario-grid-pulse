@@ -1,7 +1,7 @@
 """Load raw files into the DuckDB raw schema. Safe to re-run: each load replaces its own partition."""
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
@@ -72,7 +72,7 @@ def connect(db_path=DB_PATH):
 
 
 def _now_utc():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _replace_partition(con, table, delete_sql, delete_params, df, columns):
