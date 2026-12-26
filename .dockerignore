@@ -1,0 +1,9 @@
+.venv
+.git
+data
+data_ci
+warehouse
+notes
+.dagster_home
+__pycache__
+scratch*.py
